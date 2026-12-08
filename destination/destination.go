@@ -346,6 +346,7 @@ func (dest *Destination) relay() {
 			dest.SlowNow = false
 			if signalConnOnline != nil {
 				close(signalConnOnline)
+				signalConnOnline = nil
 			}
 		case <-ticker.C: // periodically try to bring connection (back) up, if we have to, and no other connect is happening
 			if conn == nil && numConnUpdates == 0 {
