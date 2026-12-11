@@ -336,7 +336,10 @@ func (dest *Destination) relay() {
 			}
 		case newConn := <-dest.connUpdates:
 			if conn != nil {
+				// Close() leaves the keepSafe buffer to the caller: release it, or its
+				// keepClean goroutine and buffers stay around for the life of the process
 				conn.Close()
+				conn.clearRedo()
 			}
 			conn = newConn
 			dest.Online = true
@@ -346,6 +349,7 @@ func (dest *Destination) relay() {
 			dest.SlowNow = false
 			if signalConnOnline != nil {
 				close(signalConnOnline)
+				signalConnOnline = nil
 			}
 		case <-ticker.C: // periodically try to bring connection (back) up, if we have to, and no other connect is happening
 			if conn == nil && numConnUpdates == 0 {
@@ -364,6 +368,7 @@ func (dest *Destination) relay() {
 			if conn != nil {
 				conn.Flush()
 				conn.Close()
+				conn.clearRedo()
 			}
 			if dest.spool != nil {
 				dest.spool.Close()
