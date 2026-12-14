@@ -1,4 +1,6 @@
 # unreleased
+
+# v1.5.22: December 14, 2026
 * Bump Go version to 1.26.12
 * Update `golang.org/x/net` to v0.64.0 (security fixes)
 
