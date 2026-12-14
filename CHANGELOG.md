@@ -1,4 +1,6 @@
 # unreleased
+* Bump Go version to 1.26.12
+* Update `golang.org/x/net` to v0.64.0 (security fixes)
 
 # v1.5.21: November 30, 2026
 * Update `golang.org/x/crypto` to v0.59.0 and `github.com/klauspost/compress` to v1.20.2 (security fixes)
