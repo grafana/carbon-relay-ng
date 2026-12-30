@@ -41,10 +41,14 @@ func Timer(key string) metrics.Timer {
 	//t := metrics.NewTimer()
 	//default is NewExpDecaySample(1028, 0.015)
 	//histogram: NewHistogram(NewExpDecaySample(1028, 0.015)),
-	histogram := metrics.NewHistogram(metrics.NewWindowSample())
-	meter := metrics.NewMeter()
-	t := metrics.NewCustomTimer(histogram, meter)
-	return metrics.GetOrRegister(expandKey("mtype=gauge.unit=ns."+key), t).(metrics.Timer)
+	// built only if the key is new: NewMeter() registers the meter in go-metrics'
+	// global arbiter, which keeps it forever even if the timer is thrown away
+	newTimer := func() metrics.Timer {
+		histogram := metrics.NewHistogram(metrics.NewWindowSample())
+		meter := metrics.NewMeter()
+		return metrics.NewCustomTimer(histogram, meter)
+	}
+	return metrics.GetOrRegister(expandKey("mtype=gauge.unit=ns."+key), newTimer).(metrics.Timer)
 }
 
 func Histogram(key string) metrics.Histogram {
